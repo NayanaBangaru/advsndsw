@@ -155,6 +155,7 @@ InitStatus DigiTaskSND::Init()
     {
         stripnoise.CreatePedestalProfile();
     }
+    stripnoise.CreateGainProfile();
 
     if(AdvTargetPoints) {
       //TObjString* cfg = new TObjString("[NAYANA] : Testing");

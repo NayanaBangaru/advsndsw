@@ -1,5 +1,6 @@
 #include "InducedCharge.h"
 #include "SurfaceSignal.h"
+#include "StripNoise.h"
 #include "TVector3.h"
 #include "TGraph.h"
 #include "TRandom.h"
@@ -20,7 +21,7 @@
 
 InducedCharge::InducedCharge() {}
 
-AdvSignal InducedCharge::IntegrateCharge(std::vector<SurfaceSignal> DiffusionSignal)
+AdvSignal InducedCharge::IntegrateCharge(Int_t detID, std::vector<SurfaceSignal> DiffusionSignal)
 {   
     std::vector<AdvSignal> ResponseSignal; 
     for (int k = 0; k < DiffusionSignal.size(); k++)
@@ -82,7 +83,7 @@ AdvSignal InducedCharge::IntegrateCharge(std::vector<SurfaceSignal> DiffusionSig
         for (int m = 0; m < UniqueAffectedStrips.size(); m++)
         {
             //the total number of electrons
-            TotalChargeDeposited[m] = std::ceil((TotalChargeDeposited[m]/stripsensor::frontend::ElectronperADC) * rescale_ratio) ;
+            TotalChargeDeposited[m] = std::ceil((TotalChargeDeposited[m]/stripsensor::frontend::ElectronperADC) * rescale_ratio * ((StripNoise::gain_map[detID])/690)) ;
         }
         // Add coupling to neighbour strips  
 

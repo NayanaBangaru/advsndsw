@@ -21,6 +21,7 @@ StripNoise::StripNoise() {}
 
 std::map<int, int> StripNoise::noise_map;
 std::map<int, std::vector<int>> StripNoise::pedestal_map; 
+std::map<int, double> StripNoise::gain_map; 
 std::vector<int> StripNoise::detids; 
 
 void StripNoise::CreateDetIDs()
@@ -133,6 +134,36 @@ void StripNoise::CreatePedestalProfile()
 
     pedestalavgfile.close();     
 
+}
+
+void StripNoise::CreateGainProfile()
+{
+    ifstream gainfile(stripsensor::frontend::GainProfile); 
+    if (!gainfile.is_open()) {
+        cout << "Gain Profile file doesn't exist!" << endl;
+        cout << "Using no gain." << endl; 
+        return; 
+    } 
+    
+    std::string line ; 
+
+    while(getline(gainfile, line))
+
+    {
+        if (line.empty()) continue; 
+
+        stringstream ss(line);
+
+        string key_str, value_str;
+
+        if ((getline(ss, key_str, ',')) && (getline(ss, value_str, ','))){
+            int key = stoi(key_str); 
+            int value = stoi(value_str);
+            gain_map[key] = value; 
+        }
+    }
+
+    gainfile.close();
 }
 
 AdvSignal StripNoise::AddGaussianNoise(Int_t detID)

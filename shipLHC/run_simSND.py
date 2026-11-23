@@ -2,6 +2,7 @@
 import os
 import sys
 import ROOT
+import re
 
 import shipunit as u
 import shipRoot_conf
@@ -36,6 +37,7 @@ parser.add_argument("--Eend",    dest="Eend",    help="end of energy range of pa
 parser.add_argument("--EVx",    dest="EVx",    help="particle gun xpos", required=False, default=0, type=float)
 parser.add_argument("--EVy",    dest="EVy",    help="particle gun ypos", required=False, default=0, type=float)
 parser.add_argument("--EVz",    dest="EVz",    help="particle gun zpos", required=False, default=0, type=float)
+parser.add_argument("--BP",     dest="BP",     help="text file with coordinates of beam profile", required=False, default=None)
 parser.add_argument('--eMin_store', type=float, help="kinetic energy cut for !particle storage! in MeV", dest='emin_store', default=100.)
 
 parser.add_argument("--PGrunID", dest="PGrunID",help="PG run ID", required=False, type=int)
@@ -63,6 +65,14 @@ options = parser.parse_args()
 # user hook
 userTask = False
 
+def load_xy_coords(filepath, z_default):
+   with open(filepath, "r") as f:
+      content=f.read()
+   matches = re.findall(r"\(\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s*,\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s*\)", content)
+   if not matches:
+      raise ValueError(f"No valid (x, y) coordinate pairs found in {filepath}")
+   return [(float(x), float(y), z_default) for x, y in matches]
+
 class MyTask(ROOT.FairTask):
     "user task"
 
@@ -72,6 +82,18 @@ class MyTask(ROOT.FairTask):
         print('Hello',opt,MCTracks.GetEntries())
         fMC = ROOT.TVirtualMC.GetMC()
         if MCTracks.GetEntries()>100:  fMC.StopRun()
+
+class VertexUpdaterTask(ROOT.FairTask):
+   def __init__(self, pgun, coords_cm):
+      super().__init__()
+      self.pgun = pgun 
+      self.coords = coords_cm
+      self.event_idx = 0 
+   def Exec(self, opt):
+      self.event_idx += 1
+      if self.event_idx < len(self.coords):
+         x, y, z = self.coords[self.event_idx]
+         self.pgun.SetXYZ(x*u.cm, y*u.cm, z*u.cm)
 
 checking4overlaps = False
 if options.debug: checking4overlaps = True
@@ -168,8 +190,16 @@ if simEngine == "PG":
   myPgun = ROOT.FairBoxGenerator(options.pID,1)
   myPgun.SetPRange(options.Estart,options.Eend)
   myPgun.SetPhiRange(0, 360) # // Azimuth angle range [degree]
-  myPgun.SetXYZ(options.EVx*u.cm, options.EVy*u.cm, options.EVz*u.cm) 
   myPgun.SetThetaRange(0,0) # // Polar angle in lab system range [degree]
+  if options.BP:
+      vertex_list = load_xy_coords(options.BP, options.EVz)
+      options.nEvents = len(vertex_list)
+      x0, y0, z0 = vertex_list[0]
+      myPgun.SetXYZ(x0*u.cm, y0*u.cm, z0*u.cm)
+      run.AddTask(VertexUpdaterTask(myPgun, vertex_list))
+      print("Loaded Beam Profile coordinate file.")
+  else:
+      myPgun.SetXYZ(options.EVx*u.cm, options.EVy*u.cm, options.EVz*u.cm) 
   primGen.AddGenerator(myPgun)
   run.SetPythiaDecayer('DecayConfigPy8.C')
   ROOT.FairLogger.GetLogger().SetLogScreenLevel("WARNING") # otherwise stupid printout for each event

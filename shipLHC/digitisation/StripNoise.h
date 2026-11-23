@@ -16,10 +16,12 @@ class StripNoise
     static std::vector<int> detids; 
     static std::map<int, int> noise_map;
     static std::map<int, std::vector<int>> pedestal_map; 
+    static std::map<int, double> gain_map; 
 
     void CreateDetIDs();
     void CreateNoiseProfile(); 
     void CreatePedestalProfile();
+    void CreateGainProfile();
     
     AdvSignal AddGaussianNoise(Int_t detID);
     AdvSignal AddPedestals(Int_t detID);

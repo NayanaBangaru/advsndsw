@@ -51,7 +51,7 @@ namespace frontend{
     // const bool peakmode = 0; // 0 for peak mode operation of the APV, 1 for deconvolution mode 
     const Double_t gain = 0.1; // in uA. Need to check which value to use
     const bool write_digi_to_text = 1; 
-    const Int_t ElectronperADC = 330; 
+    const Int_t ElectronperADC = 250; 
     const bool NoiseOption = 0; //0 = using the noise profile, 1 = using the static values for all strips 
     const bool CMNoiseOption = 0;
     const bool ZSModeOption = 1; // Please keep always 1! Changes need to be made to VR mode
@@ -64,6 +64,7 @@ namespace frontend{
     const Int_t lthr = 2; // value that fed uses for zero suppression 
     const std::string NoiseProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_noiseprofile.csv";
     const std::string PedestalProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_pedestalprofile.csv";
+    const std::string GainProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_gainprofile.csv"; 
     const Double_t CMNoise = 2; 
     const Int_t NumberofStrips = 768;
     const Int_t ZeroSuppressionMode = 4; 

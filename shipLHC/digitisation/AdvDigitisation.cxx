@@ -66,7 +66,7 @@ std::map<std::string, std::vector<Int_t>> AdvDigitisation::digirunoutput(Int_t d
 
     //Induced Charge on strips
     InducedCharge inducedcharge{};
-    AdvSignal ResponseSignal = inducedcharge.IntegrateCharge(DiffusionSignal);
+    AdvSignal ResponseSignal = inducedcharge.IntegrateCharge(detID, DiffusionSignal);
 
     //FED Response 
     FrontendDriver frontenddriver{};
