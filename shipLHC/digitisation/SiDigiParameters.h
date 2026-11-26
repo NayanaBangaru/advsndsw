@@ -51,7 +51,7 @@ namespace frontend{
     // const bool peakmode = 0; // 0 for peak mode operation of the APV, 1 for deconvolution mode 
     const Double_t gain = 0.1; // in uA. Need to check which value to use
     const bool write_digi_to_text = 1; 
-    const Int_t ElectronperADC = 250; 
+    const Int_t ElectronperADC = 328; 
     const bool NoiseOption = 0; //0 = using the noise profile, 1 = using the static values for all strips 
     const bool CMNoiseOption = 0;
     const bool ZSModeOption = 1; // Please keep always 1! Changes need to be made to VR mode

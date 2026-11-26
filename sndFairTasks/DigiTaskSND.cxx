@@ -442,7 +442,7 @@ int DigiTaskSND::Saturate(int signal)
 
 void DigiTaskSND::WriteConfig()
 {
-    std::ifstream in("advsndsw/shipLHC/digitisation/SiDigiParameters.h"); 
+    std::ifstream in("/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/SiDigiParameters.h"); 
     std::stringstream ss; 
     ss << in.rdbuf();
     TObjString* params = new TObjString(ss.str().c_str());
