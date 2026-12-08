@@ -145,6 +145,15 @@ void StripNoise::CreateGainProfile()
         return; 
     } 
     
+    ifstream MPfile(stripsensor::frontend::MPProfile); 
+    if (!MPfile.is_open()) {
+        cout << "MP Profile file doesn't exist!" << endl;
+        cout << "Using no MP." << endl; 
+        return; 
+    } 
+    std::map<int, double> tickheight_map; 
+    std::map<int, double> mp_map;
+
     std::string line ; 
 
     while(getline(gainfile, line))
@@ -159,9 +168,41 @@ void StripNoise::CreateGainProfile()
         if ((getline(ss, key_str, ',')) && (getline(ss, value_str, ','))){
             int key = stoi(key_str); 
             int value = stoi(value_str);
-            gain_map[key] = value; 
+            tickheight_map[key] = value; 
         }
     }
+
+    std::string mpline; 
+
+    while(getline(MPfile, mpline))
+
+    {
+        if (mpline.empty()) continue; 
+
+        stringstream ss(mpline);
+
+        string key_str, value_str, error_str;
+
+        if ((getline(ss, key_str, ',')) && (getline(ss, value_str, ',')) && (getline(ss, error_str, ','))){
+            int key = stoi(key_str); 
+            double value = stod(value_str);
+            mp_map[key] = value; 
+            if (value>100 & value<250)
+            {
+                gain_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/value)); 
+                std::cout << gain_map[key] << std::endl; 
+            }
+            else 
+            {
+                gain_map[key] = 1; 
+            }
+        }
+    } 
+    
+    // for (auto [detid, tickvalue] : tickheight_map)
+    // {
+    //     gain_map[detid] = (tickheight_map[detid]/690) + (mp_map[detid])
+    // }
 
     gainfile.close();
 }

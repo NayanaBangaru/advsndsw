@@ -65,6 +65,7 @@ namespace frontend{
     const std::string NoiseProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_noiseprofile.csv";
     const std::string PedestalProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_pedestalprofile.csv";
     const std::string GainProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_gainprofile.csv"; 
+    const std::string MPProfile = "/afs/cern.ch/work/n/nbangaru/public/advsndsw/shipLHC/digitisation/tbmay_mpprofile.csv";
     const Double_t CMNoise = 2; 
     const Int_t NumberofStrips = 768;
     const Int_t ZeroSuppressionMode = 4; 
