@@ -210,13 +210,35 @@ void AdvTarget::ConstructGeometry()
     Double_t TargetDiff = 100. * cm - 63.941980 * cm;
 
     double line_of_sight_offset = (-2.4244059999999976 + 5.203625000000001) * cm;
-    detector->AddNode(volAdvTarget,
-                      0,
-                      new TGeoTranslation(line_of_sight_offset - EmWall0_survey.X() + (40 * cm - 42.2 * cm) / 2. - 1.1,
-                                          EmWall0_survey.Y(),
-                                          -TargetDiff + EmWall0_survey.Z() - 60 * cm
-                                              - 30 * cm));   // - 60 * cm - 30 * cm to allocate a 150 cm Target
 
+
+    if(testbeam2026==true)
+    {
+        // Place volAdvTarget with the rotation as before:
+        TGeoRotation* rot180Y = new TGeoRotation();
+        rot180Y->RotateY(180.);
+
+        detector->AddNode(
+            volAdvTarget,
+            0,
+            new TGeoCombiTrans(
+                line_of_sight_offset - EmWall0_survey.X() + (40 * cm - 42.2 * cm) / 2. - 1.1,
+                EmWall0_survey.Y(),
+                -TargetDiff + EmWall0_survey.Z() - 60 * cm - 30 * cm,
+                rot180Y
+            )
+        );
+    }
+    else 
+    {
+        detector->AddNode(volAdvTarget,
+                        0,
+                        new TGeoTranslation(line_of_sight_offset - EmWall0_survey.X() + (40 * cm - 42.2 * cm) / 2. - 1.1,
+                                            EmWall0_survey.Y(),
+                                            -TargetDiff + EmWall0_survey.Z() - 60 * cm
+                                                - 30 * cm)
+                                                );   // - 60 * cm - 30 * cm to allocate a 150 cm Target
+    }
     // Silicon tracker module
     //
     // See https://indico.cern.ch/event/1452210/contributions/6134180/attachments/2934314/5153496/Abbaneo_Sep2024.pdf
@@ -426,6 +448,19 @@ void AdvTarget::ConstructGeometry()
         volAdvTarget->AddNode(volBox, 0, new TGeoTranslation(-(fPlateFrameX/2-fFePlateX/2) + fFrameBorderX + fBoxShiftX,
                                                              -(fPlateFrameY/2-fFePlateY/2) + fFrameBorderY + fBoxShiftY,
                                                              fNlayers*(tb_plate_z + 2 * fTTZ) / 2. + fBoxShiftZ) );
+    }
+
+    if (testbeam2026==true)
+    {
+        //translating the detector back to original positions
+        volAdvTarget->GetShape()->ComputeBBox();
+        TGeoBBox* box = dynamic_cast<TGeoBBox*>(volAdvTarget->GetShape());
+        const Double_t* orig = box->GetOrigin();
+
+        TGeoNodeMatrix* targetNode = dynamic_cast<TGeoNodeMatrix*>(detector->GetNode("volAdvTarget_0"));
+        TGeoCombiTrans* mat = dynamic_cast<TGeoCombiTrans*>(targetNode->GetMatrix());
+        const Double_t* tr = mat->GetTranslation();
+        mat->SetTranslation(tr[0] + 2.0 * orig[0], tr[1], tr[2] + 2.0 * orig[2]);
     }
 }
 
