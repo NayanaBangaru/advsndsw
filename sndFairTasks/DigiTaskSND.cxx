@@ -74,7 +74,6 @@ InitStatus DigiTaskSND::Init()
         fibresSiPM = scifi->GetSiPMmap();
         siPMFibres = scifi->GetFibresMap();
     }
-
     // Get event header
     // Try classic FairRoot approach first
     fMCEventHeader = static_cast<FairMCEventHeader*>(ioman->GetObject("MCEventHeader."));

@@ -83,7 +83,7 @@ AdvSignal InducedCharge::IntegrateCharge(Int_t detID, std::vector<SurfaceSignal>
         for (int m = 0; m < UniqueAffectedStrips.size(); m++)
         {
             //the total number of electrons
-            float raw_adc = ((TotalChargeDeposited[m]/stripsensor::frontend::ElectronperADC) * rescale_ratio * ((StripNoise::gain_map[detID]))) ;
+            float raw_adc = ((TotalChargeDeposited[m]/stripsensor::frontend::ElectronperADC) * rescale_ratio * ((StripNoise::gain_map[detID]))) ; 
             TotalChargeDeposited[m] = static_cast<int>(raw_adc + 0.5f);
         }
         // Add coupling to neighbour strips  
