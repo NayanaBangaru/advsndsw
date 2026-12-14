@@ -169,6 +169,7 @@ void StripNoise::CreateGainProfile()
             int key = stoi(key_str); 
             int value = stoi(value_str);
             tickheight_map[key] = value; 
+            //gain_map[key] = (value/690.0f); 
         }
     }
 
@@ -183,14 +184,13 @@ void StripNoise::CreateGainProfile()
 
         string key_str, value_str, error_str;
 
-        if ((getline(ss, key_str, ',')) && (getline(ss, value_str, ',')) && (getline(ss, error_str, ','))){
+        if ((getline(ss, key_str, ',')) && (getline(ss, value_str, ','))){
             int key = stoi(key_str); 
             double value = stod(value_str);
             mp_map[key] = value; 
             if (value>100 & value<250)
             {
                 gain_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/value)); 
-                std::cout << gain_map[key] << std::endl; 
             }
             else 
             {
