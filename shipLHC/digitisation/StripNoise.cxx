@@ -190,7 +190,9 @@ void StripNoise::CreateGainProfile()
             mp_map[key] = value; 
             if (value>100 & value<250)
             {
-                mp_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/value)); 
+                // Nayana : check if this is okay - add tag for checking if coupling is enabled - has something to do with ZS
+                mp_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/(value))); 
+                //mp_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/(value+(stripsensor::inducedcharge::CouplingConstants[1]*value*2)))); 
             }
             else 
             {
@@ -203,7 +205,8 @@ void StripNoise::CreateGainProfile()
         auto ind = mp_map.find(k);
         if (ind != mp_map.end()) {
             //gain_map[k] = tick * ind->second;
-            gain_map[k] = ind->second; 
+            gain_map[k] = ind->second; //Nayana : check if this is correct for fitting on data from ZS
+            //gain_map[k] = 1;  
         }
     }
 

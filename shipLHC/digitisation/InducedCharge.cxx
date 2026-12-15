@@ -88,6 +88,7 @@ AdvSignal InducedCharge::IntegrateCharge(Int_t detID, std::vector<SurfaceSignal>
         }
         // Add coupling to neighbour strips  
 
+
         if (stripsensor::inducedcharge::Coupling)
         {
             AdvSignal CoupledChargeDeposit = Coupling(TotalChargeDeposited, UniqueAffectedStrips);
@@ -237,21 +238,26 @@ AdvSignal InducedCharge::Coupling(std::vector<Double_t> TotalCharge, std::vector
 {
 
     // Using the coupling constants, charge sharing between strips and their neighbours
-    
+
+    if (TotalCharge.empty() || AffectedStrips.empty()) {
+        return AdvSignal(AffectedStrips, TotalCharge);
+    }
+
     Int_t couplingsize = stripsensor::inducedcharge::CouplingConstants.size();
     std::vector<Double_t> CoupledCharge; 
-    for (int k = 1; k < couplingsize; k++){
-        AffectedStrips.emplace(AffectedStrips.begin(), AffectedStrips[k-1]- k); 
-        AffectedStrips.push_back(AffectedStrips[AffectedStrips.size()-k] + k);
-        TotalCharge.emplace(TotalCharge.begin(), 0); 
-        TotalCharge.push_back(0);
-
+    for (int k = 1; k < couplingsize; k++) {
+        AffectedStrips.insert(AffectedStrips.begin(), AffectedStrips.front() - 1);
+        AffectedStrips.push_back(AffectedStrips.back() + 1);
+        TotalCharge.insert(TotalCharge.begin(), 0.0);
+        TotalCharge.push_back(0.0);
     }
-    
+
     CoupledCharge = TotalCharge; 
     for(int n = 0; n < TotalCharge.size(); n++)
     {
-        CoupledCharge[n] = TotalCharge[n]*stripsensor::inducedcharge::CouplingConstants[0];
+        //CoupledCharge[n] = TotalCharge[n]*stripsensor::inducedcharge::CouplingConstants[0];
+        CoupledCharge[n] = TotalCharge[n];
+    
     }
 
     for (int i = 0; i < TotalCharge.size(); i++)
@@ -266,6 +272,16 @@ AdvSignal InducedCharge::Coupling(std::vector<Double_t> TotalCharge, std::vector
         
 
     }
-    AdvSignal Coupledresult(AffectedStrips, CoupledCharge);
+
+    std::vector<Int_t> validStrips; 
+    std::vector<Double_t> validCharge; 
+    for (size_t n = 0; n < AffectedStrips.size(); n++) {
+        if (AffectedStrips[n] >= 0 && AffectedStrips[n] < 768) {
+            validStrips.push_back(AffectedStrips[n]);
+            validCharge.push_back(CoupledCharge[n]);
+        }
+    }
+
+    AdvSignal Coupledresult(validStrips, validCharge);
     return Coupledresult; 
 }
