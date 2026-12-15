@@ -202,7 +202,8 @@ void StripNoise::CreateGainProfile()
     for (const auto& [k, tick] : tickheight_map) {
         auto ind = mp_map.find(k);
         if (ind != mp_map.end()) {
-            gain_map[k] = tick * ind->second;
+            //gain_map[k] = tick * ind->second;
+            gain_map[k] = ind->second; 
         }
     }
 
