@@ -25,7 +25,7 @@ class StripNoise
     
     AdvSignal AddGaussianNoise(Int_t detID);
     AdvSignal AddPedestals(Int_t detID);
-    AdvSignal AddGaussianTailNoise(AdvSignal Signal);
+    AdvSignal AddGaussianTailNoise(Int_t detID, AdvSignal Signal);
     AdvSignal AddCMNoise(AdvSignal Signal);
     double generate_gaussian_tail(const double a, const double sigma); 
     AdvSignal MaskDeadChannels(Int_t detID, AdvSignal Signal);

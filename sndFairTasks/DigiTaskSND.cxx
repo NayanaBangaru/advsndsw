@@ -291,11 +291,11 @@ void DigiTaskSND::digitiseAdvTarget()
             mc_links.Add(detector_id, point_id, energy_loss / norm[detector_id]);
         }
     }
-    for (const auto detector_id : StripNoise::detids)
-    {
-        module_map[detector_id] = detector_id; 
-        module_collector[module_map[detector_id]].emplace_back(advdigi.digirunoutput(detector_id));
-    }
+    // for (const auto detector_id : StripNoise::detids)
+    // {
+    //     module_map[detector_id] = detector_id; 
+    //     module_collector[module_map[detector_id]].emplace_back(advdigi.digirunoutput(detector_id));
+    // }
 
 
     new ((*AdvTargetHits2MCPoints)[0]) Hit2MCPoints(mc_links);

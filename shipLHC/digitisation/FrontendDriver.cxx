@@ -48,12 +48,12 @@ AdvSignal FrontendDriver::FEDResponse(Int_t detID, AdvSignal Signal)
     if (stripsensor::frontend::ZSModeOption)
     {
         //AdvSignal noisesignal = stripnoise.AddGaussianNoise(detID);
-        AdvSignal pedestalsignal = stripnoise.AddPedestals(detID);
-        FEDResponseSignal = stripnoise.AddGaussianTailNoise(Signal); 
-        temp_FEDResponseSignal.push_back(FEDResponseSignal);
-        temp_FEDResponseSignal.push_back(pedestalsignal);
+        //AdvSignal pedestalsignal = stripnoise.AddPedestals(detID);
+        FEDResponseSignal = stripnoise.AddGaussianTailNoise(detID, Signal); 
+        //temp_FEDResponseSignal.push_back(FEDResponseSignal);
+        //temp_FEDResponseSignal.push_back(pedestalsignal);
         //temp_FEDResponseSignal.push_back(noisesignal);
-        FEDResponseSignal = inducedcharge.Combine(temp_FEDResponseSignal); 
+        //FEDResponseSignal = inducedcharge.Combine(temp_FEDResponseSignal); 
         FEDResponseSignal = stripnoise.MaskDeadChannels(detID, FEDResponseSignal); 
         FEDResponseSignal = ZeroSuppressionAlgorithms(detID, FEDResponseSignal);
     }
@@ -64,7 +64,8 @@ AdvSignal FrontendDriver::FEDResponse(Int_t detID, AdvSignal Signal)
         //FEDResponseSignal = stripnoise.AddCMNoise(FEDResponseSignal); 
         temp_FEDResponseSignal.push_back(FEDResponseSignal);
         temp_FEDResponseSignal.push_back(noisesignal);
-        temp_FEDResponseSignal.push_back(pedestalsignal);      
+        temp_FEDResponseSignal.push_back(pedestalsignal);     
+        temp_FEDResponseSignal.push_back(Signal);  
         FEDResponseSignal = inducedcharge.Combine(temp_FEDResponseSignal); 
         FEDResponseSignal = stripnoise.MaskDeadChannels(detID, FEDResponseSignal); 
     }
@@ -120,10 +121,10 @@ AdvSignal FrontendDriver::SaturateRange(AdvSignal Signal)
     return SaturatedSignal; 
 }
 
-AdvSignal FrontendDriver::ZeroSuppressionAlgorithms(Int_t detID, AdvSignal Signal)
+AdvSignal FrontendDriver::ZeroSuppressionAlgorithms(Int_t detID, AdvSignal blahblahsignal)
 {
-    std::vector<Double_t> Amplitude = Signal.getIntegratedSignal(); 
-    std::vector<Int_t> Strips = Signal.getStrips();
+    std::vector<Double_t> Amplitude = blahblahsignal.getIntegratedSignal(); 
+    std::vector<Int_t> Strips = blahblahsignal.getStrips();
 
     std::vector<Int_t> ClusterStrips; 
     std::vector<Double_t> ClusterAmplitudes; 

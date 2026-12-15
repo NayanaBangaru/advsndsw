@@ -168,7 +168,7 @@ void StripNoise::CreateGainProfile()
         if ((getline(ss, key_str, ',')) && (getline(ss, value_str, ','))){
             int key = stoi(key_str); 
             int value = stoi(value_str);
-            tickheight_map[key] = value; 
+            tickheight_map[key] = (value/690.f); // Nayana : make this part of the parameters 
             //gain_map[key] = (value/690.0f); 
         }
     }
@@ -190,19 +190,21 @@ void StripNoise::CreateGainProfile()
             mp_map[key] = value; 
             if (value>100 & value<250)
             {
-                gain_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/value)); 
+                mp_map[key] = (stripsensor::frontend::ElectronperADC/(40000.0f/value)); 
             }
             else 
             {
-                gain_map[key] = 1; 
+                mp_map[key] = 1; 
             }
         }
     } 
     
-    // for (auto [detid, tickvalue] : tickheight_map)
-    // {
-    //     gain_map[detid] = (tickheight_map[detid]/690) + (mp_map[detid])
-    // }
+    for (const auto& [k, tick] : tickheight_map) {
+        auto ind = mp_map.find(k);
+        if (ind != mp_map.end()) {
+            gain_map[k] = tick * ind->second;
+        }
+    }
 
     gainfile.close();
 }
@@ -282,8 +284,10 @@ AdvSignal StripNoise::AddPedestals(Int_t detID)
 }
 
 
-AdvSignal StripNoise::AddGaussianTailNoise(AdvSignal Signal)
+AdvSignal StripNoise::AddGaussianTailNoise(Int_t detID, AdvSignal Signal)
 {
+
+    // Nayana : pad the strips + check for dupplicate strips in generating tail noise
     std::vector<Int_t> Strips = Signal.getStrips();
     Int_t StripsSize = Strips.size();
     std::vector<Double_t> Amplitude = Signal.getIntegratedSignal();
@@ -295,9 +299,16 @@ AdvSignal StripNoise::AddGaussianTailNoise(AdvSignal Signal)
     std::vector<Double_t> NoiseAddedAmplitudes = Amplitude; 
 
     TRandom* rndm = gRandom;
+
     for (int j = 0; j < StripsSize; j++)
     {
-        Amplitude[j] += rndm->Gaus(0, stripsensor::frontend::NoiseRMS);
+        if (stripsensor::frontend::NoiseOption)
+        {Amplitude[j] += rndm->Gaus(0, stripsensor::frontend::NoiseRMS);}
+        else 
+        {
+            Int_t current_detid = (((detID) & ~0x3FF) | Strips[j]);
+            Amplitude[j] += rndm->Gaus(0, noise_map[current_detid]);
+        }
     }
 
     double probabilityLeft = 0.5 * std::erfc(stripsensor::frontend::NoiseSigmaThreshold / std::sqrt(2.0));
@@ -313,7 +324,6 @@ AdvSignal StripNoise::AddGaussianTailNoise(AdvSignal Signal)
     AdvSignal NoiseSignal(Strips, Amplitude);
 
     return NoiseSignal;
-
 }
 
 AdvSignal StripNoise::AddCMNoise(AdvSignal Signal)
