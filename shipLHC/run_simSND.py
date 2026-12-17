@@ -3,6 +3,7 @@ import os
 import sys
 import ROOT
 import re
+import ast
 
 import shipunit as u
 import shipRoot_conf
@@ -38,6 +39,7 @@ parser.add_argument("--EVx",    dest="EVx",    help="particle gun xpos", require
 parser.add_argument("--EVy",    dest="EVy",    help="particle gun ypos", required=False, default=0, type=float)
 parser.add_argument("--EVz",    dest="EVz",    help="particle gun zpos", required=False, default=0, type=float)
 parser.add_argument("--BP",     dest="BP",     help="text file with coordinates of beam profile", required=False, default=None)
+parser.add_argument("--Th",     dest="Th",     help="text file with polar angles of beam profile", required=False, default=None)
 parser.add_argument('--eMin_store', type=float, help="kinetic energy cut for !particle storage! in MeV", dest='emin_store', default=100.)
 
 parser.add_argument("--PGrunID", dest="PGrunID",help="PG run ID", required=False, type=int)
@@ -73,6 +75,13 @@ def load_xy_coords(filepath, z_default):
       raise ValueError(f"No valid (x, y) coordinate pairs found in {filepath}")
    return [(float(x), float(y), z_default) for x, y in matches]
 
+def load_angles(filepath):
+    with open(filepath, "r") as f:
+        content = f.read().strip()
+    if content.startswith("["):
+        data = ast.literal_eval(content)
+        return [(float(theta), float(phi)) for theta, phi in data]
+
 class MyTask(ROOT.FairTask):
     "user task"
 
@@ -84,16 +93,21 @@ class MyTask(ROOT.FairTask):
         if MCTracks.GetEntries()>100:  fMC.StopRun()
 
 class VertexUpdaterTask(ROOT.FairTask):
-   def __init__(self, pgun, coords_cm):
-      super().__init__()
-      self.pgun = pgun 
-      self.coords = coords_cm
-      self.event_idx = 0 
-   def Exec(self, opt):
-      self.event_idx += 1
-      if self.event_idx < len(self.coords):
-         x, y, z = self.coords[self.event_idx]
-         self.pgun.SetXYZ(x*u.cm, y*u.cm, z*u.cm)
+    def __init__(self, pgun, coords_cm, angle_list):
+        super().__init__()
+        self.pgun = pgun
+        self.coords = coords_cm
+        self.angle_list = angle_list
+        self.event_idx = 0
+
+    def Exec(self, opt):
+        self.event_idx += 1
+        if self.event_idx < len(self.coords):
+            x, y, z = self.coords[self.event_idx]
+            theta, phi = self.angle_list[self.event_idx]
+            self.pgun.SetXYZ(x * u.cm, y * u.cm, z * u.cm)
+            self.pgun.SetThetaRange(theta, theta)
+            self.pgun.SetPhiRange(phi, phi)
 
 checking4overlaps = False
 if options.debug: checking4overlaps = True
@@ -189,17 +203,28 @@ if simEngine == "PG":
     exit()
   myPgun = ROOT.FairBoxGenerator(options.pID,1)
   myPgun.SetPRange(options.Estart,options.Eend)
-  myPgun.SetPhiRange(0, 360) # // Azimuth angle range [degree]
-  myPgun.SetThetaRange(0,0) # // Polar angle in lab system range [degree]
+  #myPgun.SetPhiRange(0, 360) # // Azimuth angle range [degree]
+  #myPgun.SetThetaRange(0,0) # // Polar angle in lab system range [degree]
   if options.BP:
       vertex_list = load_xy_coords(options.BP, options.EVz)
+      angle_list = load_angles(options.Th) if options.Th else [(0.0, 0.0)] * len(vertex_list)  # e.g., "polar_angles.txt"
+
+      assert len(vertex_list) == len(angle_list), (
+            f"Mismatch: {len(vertex_list)} vertices vs {len(angle_list)} angle pairs"
+         )
       options.nEvents = len(vertex_list)
       x0, y0, z0 = vertex_list[0]
+      theta0, phi0 = angle_list[0]
       myPgun.SetXYZ(x0*u.cm, y0*u.cm, z0*u.cm)
-      run.AddTask(VertexUpdaterTask(myPgun, vertex_list))
-      print("Loaded Beam Profile coordinate file.")
+      myPgun.SetThetaRange(theta0, theta0)
+      myPgun.SetPhiRange(phi0, phi0) # // Azimuth angle range [degree]
+      print(phi0)
+      run.AddTask(VertexUpdaterTask(myPgun, vertex_list, angle_list))
+      print("Loaded Beam Profile coordinate and polar angle file.")
   else:
       myPgun.SetXYZ(options.EVx*u.cm, options.EVy*u.cm, options.EVz*u.cm) 
+      myPgun.SetThetaRange(0, 0)
+      myPgun.SetPhiRange(0, 360)
   primGen.AddGenerator(myPgun)
   run.SetPythiaDecayer('DecayConfigPy8.C')
   ROOT.FairLogger.GetLogger().SetLogScreenLevel("WARNING") # otherwise stupid printout for each event

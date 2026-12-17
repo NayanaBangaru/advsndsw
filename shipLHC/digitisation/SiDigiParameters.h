@@ -42,7 +42,11 @@ namespace drift{
 namespace inducedcharge{
     const Int_t NSigma = 3; 
     const bool Coupling = 1; 
-    const std::vector<Double_t> CouplingConstants = {0.9, 0.05};
+    //const std::vector<Double_t> CouplingConstants = {0.746, 0.1, 0.027};
+    const std::vector<Double_t> CouplingConstants = {0.95, 0.025};
+    
+    //const std::vector<Double_t> CouplingConstants = {0.5, 0.5};
+    
 }
 
 namespace frontend{
